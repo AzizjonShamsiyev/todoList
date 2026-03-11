@@ -1,0 +1,24 @@
+{
+    "app": {
+        "title": "Vazifalar Ro'yxatini Boshqarish"
+    },
+    "nav": {
+        "en": "Inglizcha",
+        "uz": "O'zbekcha"
+    },
+    "task": {
+        "placeholder": "Vazifa nomini kiriting",
+        "add": "Vazifa qo'shish",
+        "name": "Vazifa nomi",
+        "status": "Holati",
+        "completed": "Bajarilgan",
+        "pending": "Kutilayotgan",
+        "action": "Harakatlar",
+        "complete": "bajarish",
+        "undo": "bekor qilish",
+        "delete": "o'chirish"
+    },
+    "message": {
+        "emptyTaskName": "Iltimos, vazifa nomini kiriting"
+    }
+}
