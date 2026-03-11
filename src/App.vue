@@ -2,6 +2,22 @@
 <div class="app-container">
   <header class="header">
     <h1>{{ $t('app.title') }}</h1>
+    <div class="lan_switcher">
+      <el-button 
+        size="small" 
+        :type="locale === 'en' ? 'primary' : 'default'" 
+        @click="switchLanguage('en')"
+      >
+        English
+      </el-button>
+      <el-button 
+        size="small" 
+        :type="locale === 'uz' ? 'primary' : 'default'" 
+        @click="switchLanguage('uz')"
+      >
+        O'zbekcha
+      </el-button>
+    </div>
   </header>
   <main class="main-content">
     <div class="input-area">
@@ -59,7 +75,6 @@ const tasks = ref([
   {id: 1, name: 'Install Node.js and Vue 3', isCompleted: true}
 ])
 
-
 //the method of the task addition
 const addTask = () => {
   if (newTaskName.value.trim() === ''){
@@ -73,6 +88,12 @@ const addTask = () => {
   }
   tasks.value.unshift(newTask)
   newTaskName.value = ''
+}
+
+//the method of the language switch
+const switchLanguage = (lang) => {
+  locale.value = lang
+  setSavedLocale(lang)
 }
 
 //the method of the task status toggle
