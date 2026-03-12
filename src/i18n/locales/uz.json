@@ -19,6 +19,10 @@
         "delete": "o'chirish"
     },
     "message": {
-        "emptyTaskName": "Iltimos, vazifa nomini kiriting"
+        "emptyTaskName": "Iltimos, vazifa nomini kiriting",
+        "loadError": "Vazifalarni yuklashda xato",
+        "addError": "Vazifa qo'shishda xato",
+        "updateError": "Vazifani yangilashda xato",
+        "deleteError": "Vazifani o'chirishda xato"
     }
 }

@@ -29,7 +29,7 @@
         />
         <el-button type="primary" @click="addTask">{{ $t('task.add') }}</el-button>
     </div>
-    <el-table :data="tasks" border stripe style="width:100%;margin-top: 20px">
+    <el-table :data="tasks" border stripe v-loading="loading" style="width:100%;margin-top: 20px">
       <el-table-column prop="name" :label="$t('task.name')" min-width="200"/>
       <el-table-column :label="$t('task.status')" width="120">
         <template #default="scope">
@@ -50,7 +50,7 @@
           <el-button 
             size="small" 
             type="danger" 
-            @click="deleteTask(scope.row.id)">
+            @click="deleteTask(scope.row._id)">
             {{ $t('task.delete') }}
           </el-button>
         </template>
@@ -62,32 +62,62 @@
 </template>
 
 <script setup>
-import {ref} from 'vue'
+import {ref, onMounted} from 'vue'
 import { ElMessage } from 'element-plus'
 import { useI18n } from 'vue-i18n'
 import { setSavedLocale } from './i18n'
 
-const newTaskName = ref('')
+const API_BASE = '/api'
 
 const { t, locale } = useI18n()
+const newTaskName = ref('')
 
-const tasks = ref([
-  {id: 1, name: 'Install Node.js and Vue 3', isCompleted: true}
-])
+const loading = ref(false);
+
+const tasks = ref([])
+
+const fetchTasks = async () => {
+  loading.value = true
+  try {
+    console.log(API_BASE)
+    const res = await fetch(`${API_BASE}/tasks`)
+    if (!res.ok) throw new Error('Failed to load tasks')
+    const data = await res.json()
+    if (data.success) {
+      tasks.value = data.data
+    } else {
+      throw new Error(data.message || 'Load failed')
+    }
+  } catch (err) {
+    ElMessage.error(t('message.loadError'))
+    console.error(err)
+  } finally {
+    loading.value = false
+  }
+}
+
+onMounted(fetchTasks)
 
 //the method of the task addition
-const addTask = () => {
+const addTask = async () => {
   if (newTaskName.value.trim() === ''){
     ElMessage.warning(t('message.emptyTaskName'))
     return
   }
-  const newTask = {
-    id: Date.now(),
-    name: newTaskName.value.trim(),
-    isCompleted: false
+  try {
+    const res = await fetch(`${API_BASE}/tasks`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: newTaskName.value.trim() })
+    })
+    const data = await res.json()
+    if (!res.ok || !data.success) throw new Error(data.message || 'Add failed')
+    tasks.value.unshift(data.data)
+    newTaskName.value = ''
+  } catch (err) {
+    ElMessage.error(t('message.addError'))
+    console.error(err)
   }
-  tasks.value.unshift(newTask)
-  newTaskName.value = ''
 }
 
 //the method of the language switch
@@ -97,13 +127,33 @@ const switchLanguage = (lang) => {
 }
 
 //the method of the task status toggle
-const toggleTaskStatus = (task) => {
-  task.isCompleted = !task.isCompleted
+const toggleTaskStatus = async (task) => {
+  try {
+    const res = await fetch(`${API_BASE}/tasks/${task._id || task.id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ isCompleted: !task.isCompleted })
+    })
+    const data = await res.json()
+    if (!res.ok || !data.success) throw new Error(data.message || 'Update failed')
+    Object.assign(task, data.data)
+  } catch (err) {
+    ElMessage.error(t('message.updateError'))
+    console.error(err)
+  }
 }
 
 // the method of the task deletion
-const deleteTask = (taskId) => {
-  tasks.value = tasks.value.filter(task => task.id !== taskId)
+const deleteTask = async (taskId) => {
+  try {
+    const res = await fetch(`${API_BASE}/tasks/${taskId}`, { method: 'DELETE' })
+    const data = await res.json()
+    if (!res.ok || !data.success) throw new Error(data.message || 'Delete failed')
+    tasks.value = tasks.value.filter(task => (task._id || task.id) !== taskId)
+  } catch (err) {
+    ElMessage.error(t('message.deleteError'))
+    console.error(err)
+  }
 }
 </script>
 

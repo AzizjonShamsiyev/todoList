@@ -10,6 +10,7 @@
     "server": "node server/app.js"
   },
   "dependencies": {
+    "@koa/cors": "^5.0.0",
     "element-plus": "^2.13.5",
     "koa": "^2.15.0",
     "koa-bodyparser": "^4.4.1",

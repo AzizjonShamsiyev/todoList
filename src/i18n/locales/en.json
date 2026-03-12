@@ -19,6 +19,10 @@
         "delete": "delete"
     },
     "message": {
-        "emptyTaskName": "Please enter a task name"
+        "emptyTaskName": "Please enter a task name",
+        "loadError": "Unable to load tasks",
+        "addError": "Failed to add task",
+        "updateError": "Failed to update task",
+        "deleteError": "Failed to delete task"
     }
 }
